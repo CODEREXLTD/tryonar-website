@@ -15,7 +15,7 @@ const HeroSection = ({ onOpenModal }: HeroSectionProps) => {
   const platforms = ['Shopify', 'WooCommerce', 'Magento', 'BigCommerce'];
 
   return (
-    <section className="min-h-screen pt-20 md:pt-24 pb-16 flex items-center bg-gradient-to-br from-muted/50 via-background to-accent/5">
+    <section className="min-h-screen pt-20 md:pt-24 pb-16 flex items-center" style={{ backgroundColor: '#FBFCFD' }}>
       <div className="section-container">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left Column */}
@@ -115,7 +115,7 @@ const HeroSection = ({ onOpenModal }: HeroSectionProps) => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="relative"
           >
-            {/* Floating Badges */}
+            {/* Floating Badge */}
             <motion.div
               animate={{ y: [-5, 5, -5] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
@@ -124,7 +124,6 @@ const HeroSection = ({ onOpenModal }: HeroSectionProps) => {
               <div className="bg-success text-primary-foreground px-3 py-1.5 rounded-full text-sm font-semibold shadow-lg">
                 +94% Conversion
               </div>
-              <p className="text-xs text-muted-foreground mt-1 text-right">Live AR Preview</p>
             </motion.div>
 
             {/* Browser Mockup */}
@@ -145,12 +144,6 @@ const HeroSection = ({ onOpenModal }: HeroSectionProps) => {
 
               {/* Content */}
               <div className="p-6 relative">
-                {/* AR Ready Badge */}
-                <div className="absolute top-2 right-2">
-                  <span className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-medium">
-                    AR Ready
-                  </span>
-                </div>
 
                 {/* Product Image Placeholder */}
                 <div className="bg-gradient-to-br from-muted to-muted/50 rounded-xl h-48 md:h-64 flex items-center justify-center relative mb-4">
