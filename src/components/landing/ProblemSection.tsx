@@ -82,7 +82,7 @@ const ProblemSection = () => {
   const activeContent = tabs.find((t) => t.id === activeTab)!;
 
   return (
-    <section className="py-20 bg-background" id="product">
+    <section className="py-20 bg-white" id="product">
       <div className="section-container">
         {/* Header */}
         <motion.div

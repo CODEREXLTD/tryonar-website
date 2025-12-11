@@ -11,6 +11,7 @@ interface FormData {
   name: string;
   email: string;
   password: string;
+  confirmPassword: string;
   businessName: string;
   platform: string;
   storeUrl: string;
@@ -18,6 +19,12 @@ interface FormData {
 }
 
 const platforms = ['Shopify', 'WooCommerce', 'Magento', 'BigCommerce'];
+
+const steps = [
+  { id: 1, label: 'Account Setup' },
+  { id: 2, label: 'Business Info' },
+  { id: 3, label: 'Platform Integration' },
+];
 
 const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -28,6 +35,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
     businessName: '',
     platform: 'Shopify',
     storeUrl: '',
@@ -52,8 +60,13 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
     e.preventDefault();
     setError('');
 
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
       setError('Please fill in all fields');
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
       return;
     }
 
@@ -93,7 +106,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
     }
   };
 
-  const handleStep2Submit = async (e: React.FormEvent) => {
+  const handleStep2Submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -101,6 +114,13 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
       setError('Please enter your business name');
       return;
     }
+
+    setCurrentStep(3);
+  };
+
+  const handleStep3Submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
 
     if (formData.platform !== 'Shopify') {
       setError('Currently only Shopify integration is available. Please select Shopify.');
@@ -158,6 +178,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
       name: '',
       email: '',
       password: '',
+      confirmPassword: '',
       businessName: '',
       platform: 'Shopify',
       storeUrl: '',
@@ -166,6 +187,13 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
     setError('');
     setAccessToken('');
     onClose();
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      setError('');
+    }
   };
 
   return (
@@ -193,8 +221,8 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
             <div className="h-1 bg-muted">
               <motion.div
                 className="h-full bg-primary"
-                initial={{ width: '50%' }}
-                animate={{ width: currentStep === 1 ? '50%' : '100%' }}
+                initial={{ width: '33%' }}
+                animate={{ width: `${(currentStep / 3) * 100}%` }}
                 transition={{ duration: 0.3 }}
               />
             </div>
@@ -212,17 +240,41 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
             <div className="p-8">
               {/* Step Indicator */}
               <div className="flex items-center justify-center gap-2 mb-6">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${currentStep >= 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                  {currentStep > 1 ? <Check size={16} /> : '1'}
-                </div>
-                <div className={`w-12 h-1 rounded ${currentStep > 1 ? 'bg-primary' : 'bg-muted'}`} />
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${currentStep >= 2 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                  2
-                </div>
+                {steps.map((step, index) => (
+                  <div key={step.id} className="flex items-center">
+                    <div className="flex flex-col items-center">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                          currentStep > step.id
+                            ? 'bg-primary text-primary-foreground'
+                            : currentStep === step.id
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {currentStep > step.id ? <Check size={16} /> : step.id}
+                      </div>
+                      <span
+                        className={`text-xs mt-1 ${
+                          currentStep >= step.id ? 'text-primary font-medium' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {step.label}
+                      </span>
+                    </div>
+                    {index < steps.length - 1 && (
+                      <div
+                        className={`w-8 h-1 rounded mx-1 mt-[-16px] ${
+                          currentStep > step.id ? 'bg-primary' : 'bg-muted'
+                        }`}
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
 
               <AnimatePresence mode="wait">
-                {currentStep === 1 ? (
+                {currentStep === 1 && (
                   <motion.form
                     key="step1"
                     initial={{ opacity: 0, x: -20 }}
@@ -236,9 +288,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                       <h2 id="modal-title" className="text-2xl font-bold text-foreground">
                         Create your account
                       </h2>
-                      <p className="text-muted-foreground mt-1">
-                        Start your free trial today
-                      </p>
+                      <p className="text-muted-foreground mt-1">Start your free trial today</p>
                     </div>
 
                     <div className="space-y-4">
@@ -289,6 +339,22 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                           required
                         />
                       </div>
+
+                      <div>
+                        <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1.5">
+                          Confirm Password
+                        </label>
+                        <input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type="password"
+                          value={formData.confirmPassword}
+                          onChange={handleInputChange}
+                          className="input-field"
+                          placeholder="Re-enter your password"
+                          required
+                        />
+                      </div>
                     </div>
 
                     {error && (
@@ -307,13 +373,15 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                         <Loader2 size={20} className="animate-spin" />
                       ) : (
                         <>
-                          Continue to Business Info
+                          Continue
                           <ArrowRight size={18} />
                         </>
                       )}
                     </button>
                   </motion.form>
-                ) : (
+                )}
+
+                {currentStep === 2 && (
                   <motion.form
                     key="step2"
                     initial={{ opacity: 0, x: 20 }}
@@ -324,12 +392,8 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                     className="space-y-6"
                   >
                     <div className="text-center mb-6">
-                      <h2 className="text-2xl font-bold text-foreground">
-                        Connect your store
-                      </h2>
-                      <p className="text-muted-foreground mt-1">
-                        Link your e-commerce platform
-                      </p>
+                      <h2 className="text-2xl font-bold text-foreground">Business Information</h2>
+                      <p className="text-muted-foreground mt-1">Tell us about your business</p>
                     </div>
 
                     <div className="space-y-4">
@@ -348,7 +412,48 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                           required
                         />
                       </div>
+                    </div>
 
+                    {error && (
+                      <div className="flex items-center gap-2 text-destructive text-sm">
+                        <AlertCircle size={16} />
+                        {error}
+                      </div>
+                    )}
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={handleBack}
+                        className="btn-secondary flex items-center justify-center gap-2"
+                      >
+                        <ArrowLeft size={18} />
+                        Back
+                      </button>
+                      <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2">
+                        Continue
+                        <ArrowRight size={18} />
+                      </button>
+                    </div>
+                  </motion.form>
+                )}
+
+                {currentStep === 3 && (
+                  <motion.form
+                    key="step3"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
+                    onSubmit={handleStep3Submit}
+                    className="space-y-6"
+                  >
+                    <div className="text-center mb-6">
+                      <h2 className="text-2xl font-bold text-foreground">Connect your store</h2>
+                      <p className="text-muted-foreground mt-1">Link your e-commerce platform</p>
+                    </div>
+
+                    <div className="space-y-4">
                       <div>
                         <label htmlFor="platform" className="block text-sm font-medium text-foreground mb-1.5">
                           Platform
@@ -361,7 +466,9 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                           className="input-field"
                         >
                           {platforms.map((p) => (
-                            <option key={p} value={p}>{p}</option>
+                            <option key={p} value={p}>
+                              {p}
+                            </option>
                           ))}
                         </select>
                       </div>
@@ -424,7 +531,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                     <div className="flex gap-3">
                       <button
                         type="button"
-                        onClick={() => setCurrentStep(1)}
+                        onClick={handleBack}
                         className="btn-secondary flex items-center justify-center gap-2"
                       >
                         <ArrowLeft size={18} />
@@ -435,11 +542,7 @@ const TrialModal = ({ isOpen, onClose }: TrialModalProps) => {
                         disabled={isLoading}
                         className="btn-primary flex-1 flex items-center justify-center gap-2"
                       >
-                        {isLoading ? (
-                          <Loader2 size={20} className="animate-spin" />
-                        ) : (
-                          'Complete Setup'
-                        )}
+                        {isLoading ? <Loader2 size={20} className="animate-spin" /> : 'Complete Setup'}
                       </button>
                     </div>
                   </motion.form>
